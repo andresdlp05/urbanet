@@ -1,0 +1,9 @@
+# Normaliza finales de línea (evita diffs ruidosos entre Windows/Linux).
+* text=auto eol=lf
+*.pth binary
+*.pt binary
+*.zip binary
+*.png binary
+*.jpg binary
+*.JPG binary
+*.pdf binary

@@ -47,3 +47,24 @@ outputs/
 venv/
 .venv/
 .vscode/
+
+# ---- Para poder subir a GitHub (evita archivos >100 MB y binarios pesados) ----
+# Comprimidos y PDFs: usar GitHub Releases o Google Drive, no el repo
+*.zip
+*.pdf
+
+# Datos (imágenes, raw, CSVs grandes). Se obtienen aparte (ver README / Google Drive)
+data/
+/df_final.csv
+/df_final1.csv
+data_hololens.json
+
+# Pesos de modelos ya ignorados arriba (*.pth / *.pt); se versiona solo el registro ligero:
+!models/registry.json
+
+# Varios locales
+Demo1.cs
+
+# Cachés de herramientas de dev
+.pytest_cache/
+.ruff_cache/

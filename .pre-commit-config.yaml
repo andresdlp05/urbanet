@@ -1,0 +1,24 @@
+# Git hooks opcionales. Actívalos con:  pre-commit install
+# Importante: NO tocan los notebooks (para no alterar sus salidas/resultados guardados).
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.6.9
+    hooks:
+      - id: ruff            # lint de código (excluye notebooks/ vía pyproject.toml)
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: trailing-whitespace
+        exclude: '\.ipynb$'
+      - id: end-of-file-fixer
+        exclude: '\.ipynb$'
+      - id: check-added-large-files
+        args: ["--maxkb=5000"]   # avisa si se intenta commitear un archivo >5 MB nuevo
+
+  # Opcional (desactivado por defecto): quita las salidas de notebooks NUEVOS al commitear,
+  # para no inflar el git. No se activa para no borrar salidas ya guardadas que quieras conservar.
+  # - repo: https://github.com/kynan/nbstripout
+  #   rev: 0.7.1
+  #   hooks:
+  #     - id: nbstripout

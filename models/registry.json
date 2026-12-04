@@ -1,0 +1,215 @@
+{
+  "generado_utc": "2026-12-03T02:10:12+00:00",
+  "nota": "Registro de SOLO LECTURA generado por scripts/build_model_registry.py. Las métricas provienen de dino_train_metrics.json (validación PlacePulse) cuando aplican.",
+  "n_modelos": 18,
+  "modelos": [
+    {
+      "ruta": "models/pp2/cnn/Qscores/vgg16_gap_best_model_ALL_V3.pth",
+      "familia": "cnn",
+      "backbone": "VGG16-GAP",
+      "regimen": "",
+      "bytes": 59398052,
+      "mb": 59.4,
+      "modificado_utc": "2026-11-03T11:12:27+00:00",
+      "sha256": "ac8411e1bcd89e068c60a5c227d628e111a9b4e47f663905350a05eee0a024e3",
+      "metricas_validacion": null
+    },
+    {
+      "ruta": "models/pp2/cnn/Qscores/vgg16_gap_best_model_RJ.pth",
+      "familia": "cnn",
+      "backbone": "VGG16-GAP",
+      "regimen": "",
+      "bytes": 59397852,
+      "mb": 59.4,
+      "modificado_utc": "2026-08-18T08:58:36+00:00",
+      "sha256": "18af891b0ce25bf5e3cd775973df2fda7f50f1178ec6b2df850a687fd21238cb",
+      "metricas_validacion": null
+    },
+    {
+      "ruta": "models/pp2/cnn/Qscores/vgg16_gap_best_model_RJ_sin150.pth",
+      "familia": "cnn",
+      "backbone": "VGG16-GAP",
+      "regimen": "",
+      "bytes": 59398090,
+      "mb": 59.4,
+      "modificado_utc": "2026-10-27T20:02:11+00:00",
+      "sha256": "78adad8278bf028c64de126fabe0c9f75a989efa980e13e6a6c5b4ed652310b4",
+      "metricas_validacion": null
+    },
+    {
+      "ruta": "models/pp2/cnn/Qscores/vgg16_gap_best_model_RJ_V2.pth",
+      "familia": "cnn",
+      "backbone": "VGG16-GAP",
+      "regimen": "",
+      "bytes": 59397954,
+      "mb": 59.4,
+      "modificado_utc": "2026-10-26T15:50:59+00:00",
+      "sha256": "451f0debb8951e77cc52b488d9b8392551c8590b3da266e9cca7de45b7b1acad",
+      "metricas_validacion": null
+    },
+    {
+      "ruta": "models/pp2/cnn/Qscores/vgg16_gap_best_model_RJ_V3.pth",
+      "familia": "cnn",
+      "backbone": "VGG16-GAP",
+      "regimen": "",
+      "bytes": 59397954,
+      "mb": 59.4,
+      "modificado_utc": "2026-10-27T04:23:30+00:00",
+      "sha256": "eedbd68b542539108cee5c1a2515c90c913904bc7f08b5027fa62804682a59ed",
+      "metricas_validacion": null
+    },
+    {
+      "ruta": "models/pp2/cnn/Qscores/vgg16_gap_best_model_RJ_V4.pth",
+      "familia": "cnn",
+      "backbone": "VGG16-GAP",
+      "regimen": "",
+      "bytes": 59397954,
+      "mb": 59.4,
+      "modificado_utc": "2026-10-26T18:05:10+00:00",
+      "sha256": "cb93407601a75a3c0266379ddd99f90728334a57271d854cbcff4209830c9bc0",
+      "metricas_validacion": null
+    },
+    {
+      "ruta": "models/pp2/dino/Qscores/dino_dino_vits16_finetune_ALL_V3.pth",
+      "familia": "dino",
+      "backbone": "DINO ViT-S/16",
+      "regimen": "finetune",
+      "bytes": 87121626,
+      "mb": 87.12,
+      "modificado_utc": "2026-11-26T05:17:52+00:00",
+      "sha256": "d728927812731bbac85ecf5806d0a35a168bc0002c833f8b577f2eb3ad50a793",
+      "metricas_validacion": {
+        "accuracy": 0.689123153791248,
+        "precision": 0.6900128133859104,
+        "recall": 0.689123153791248,
+        "f1_score": 0.6893553942563317
+      }
+    },
+    {
+      "ruta": "models/pp2/dino/Qscores/dino_dino_vits16_frozen_ALL_V3.pth",
+      "familia": "dino",
+      "backbone": "DINO ViT-S/16",
+      "regimen": "frozen",
+      "bytes": 402542,
+      "mb": 0.4,
+      "modificado_utc": "2026-11-25T21:26:51+00:00",
+      "sha256": "90a386fe6fe98dc33b3a92441e673a23f6a6d443b8ed1e47dda63226381a1b07",
+      "metricas_validacion": null
+    },
+    {
+      "ruta": "models/pp2/dino/Qscores/dino_dino_vits16_lpft_ALL_V3.pth",
+      "familia": "dino",
+      "backbone": "DINO ViT-S/16",
+      "regimen": "lpft",
+      "bytes": 87120986,
+      "mb": 87.12,
+      "modificado_utc": "2026-11-27T01:58:57+00:00",
+      "sha256": "c255e2869727287d9e250394f1036be66c24490a1e63d78b4e1557e8ec8ee83f",
+      "metricas_validacion": null
+    },
+    {
+      "ruta": "models/pp2/dino/Qscores/dino_dinov2_vits14_reg_finetune_ALL_V3.pth",
+      "familia": "dino",
+      "backbone": "DINOv2 ViT-S/14 (reg)",
+      "regimen": "finetune",
+      "bytes": 88701900,
+      "mb": 88.7,
+      "modificado_utc": "2026-11-26T06:13:09+00:00",
+      "sha256": "50ae263edd3313254aaa0d9cab941df3306558fa7e9f572a4c4e39e7766388c6",
+      "metricas_validacion": {
+        "accuracy": 0.6977433701202438,
+        "precision": 0.6981155518043463,
+        "recall": 0.6977433701202438,
+        "f1_score": 0.6978776271097036
+      }
+    },
+    {
+      "ruta": "models/pp2/dino/Qscores/dino_dinov2_vits14_reg_frozen_ALL_V3.pth",
+      "familia": "dino",
+      "backbone": "DINOv2 ViT-S/14 (reg)",
+      "regimen": "frozen",
+      "bytes": 402602,
+      "mb": 0.4,
+      "modificado_utc": "2026-11-25T21:37:35+00:00",
+      "sha256": "a99949d8d7797926d6816f2c323a14f81f8e5677b4c091d2fb8833ecea960add",
+      "metricas_validacion": null
+    },
+    {
+      "ruta": "models/pp2/dino/Qscores/dino_dinov2_vits14_reg_lpft_ALL_V3.pth",
+      "familia": "dino",
+      "backbone": "DINOv2 ViT-S/14 (reg)",
+      "regimen": "lpft",
+      "bytes": 88701156,
+      "mb": 88.7,
+      "modificado_utc": "2026-11-27T02:33:10+00:00",
+      "sha256": "2dff6da5b8fe4d93a61a1b12ce16240fc8eb9bd633a165cbffc72977737656ce",
+      "metricas_validacion": null
+    },
+    {
+      "ruta": "models/pp2/gnn/Qscores/gnn_cuilou_ALL_2clases_mediana_espacial_d0.42_gin.pth",
+      "familia": "gnn",
+      "backbone": "",
+      "regimen": "",
+      "bytes": 95573,
+      "mb": 0.1,
+      "modificado_utc": "2026-11-17T08:09:18+00:00",
+      "sha256": "10a0abdeda4cc507aa66472eb3c0a93e34ad75c66dadff67ea4c07985fcc122d",
+      "metricas_validacion": null
+    },
+    {
+      "ruta": "models/pp2/gnn/Qscores/gnn_cuilou_ALL_2clases_mediana_espacial_d0.42_sage.pth",
+      "familia": "gnn",
+      "backbone": "",
+      "regimen": "",
+      "bytes": 80250,
+      "mb": 0.08,
+      "modificado_utc": "2026-11-17T08:18:06+00:00",
+      "sha256": "823db33a65b54f29ccc5196d63e0a335a4e9fac429e5e553cd48a3585f88d185",
+      "metricas_validacion": null
+    },
+    {
+      "ruta": "models/pp2/gnn/Qscores/gnn_cuilou_ALL_2clases_mediana_espacial_d0.5_gin.pth",
+      "familia": "gnn",
+      "backbone": "",
+      "regimen": "",
+      "bytes": 95552,
+      "mb": 0.1,
+      "modificado_utc": "2026-11-16T19:58:55+00:00",
+      "sha256": "1b6f238c88e6cd63df239fbc529859abc9bcf00a2e1ed1257d613bf721f5a4cb",
+      "metricas_validacion": null
+    },
+    {
+      "ruta": "models/pp2/gnn/Qscores/gnn_cuilou_ALL_2clases_mediana_espacial_d0.5_sage.pth",
+      "familia": "gnn",
+      "backbone": "",
+      "regimen": "",
+      "bytes": 80235,
+      "mb": 0.08,
+      "modificado_utc": "2026-11-16T20:08:13+00:00",
+      "sha256": "6023e680f24d3505d9ba5b81fa595533bcbf69e35b94d84b97a861e8e030cd45",
+      "metricas_validacion": null
+    },
+    {
+      "ruta": "models/pp2/gnn/Qscores/gnn_cuilou_ALL_2clases_mediana_espacial_gin.pth",
+      "familia": "gnn",
+      "backbone": "",
+      "regimen": "",
+      "bytes": 95447,
+      "mb": 0.1,
+      "modificado_utc": "2026-11-16T16:55:56+00:00",
+      "sha256": "64fa3d5922d7be71e6a6c1679fe34ec46bcc238ca0450bc34b159fef04c71984",
+      "metricas_validacion": null
+    },
+    {
+      "ruta": "models/pp2/gnn/Qscores/gnn_cuilou_ALL_2clases_mediana_espacial_sage.pth",
+      "familia": "gnn",
+      "backbone": "",
+      "regimen": "",
+      "bytes": 80160,
+      "mb": 0.08,
+      "modificado_utc": "2026-11-16T17:05:25+00:00",
+      "sha256": "a870f928565d4215eb7b0433e92884374c6ace3e85d9e683ada9ae5de87808b6",
+      "metricas_validacion": null
+    }
+  ]
+}

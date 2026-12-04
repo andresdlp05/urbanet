@@ -1,0 +1,15 @@
+venv/
+.venv/
+.git/
+__pycache__/
+*.pyc
+data/
+models/
+outputs/
+Logs/
+*.zip
+*.pth
+*.pt
+.env
+.ipynb_checkpoints/
+notebooks/**/*.png

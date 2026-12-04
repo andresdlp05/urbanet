@@ -1,0 +1,59 @@
+# UrbaNet — configuración de proyecto y herramientas (aditivo; no cambia el entrenamiento ni los resultados).
+# Reproducibilidad EXACTA del entorno: usa requirements.lock (pip freeze del venv real).
+# Este pyproject hace el proyecto instalable y configura las herramientas de dev (ruff, pytest).
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "urbanet"
+version = "0.1.0"
+description = "Percepción de seguridad urbana con Street View, eye-tracking (HoloLens) y XAI (Grad-CAM / DINO)."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+# Dependencias mínimas de ejecución. Para reproducir versiones EXACTAS: pip install -r requirements.lock
+dependencies = [
+    "numpy>=2.5",
+    "pandas>=3.0",
+    "torch>=2.6",
+    "torchvision>=0.21",
+    "scikit-learn>=1.9",
+    "scikit-image>=0.26",
+    "transformers>=5.15",
+    "opencv-python>=5.0",
+    "Pillow>=12.0",
+    "matplotlib>=3.11",
+    "seaborn",
+    "shapely>=2.1",
+    "joblib",
+    "tqdm",
+    "lime",
+    "graphviz",
+    "python-dotenv",
+    "pydantic-settings>=2.15",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6", "nbstripout", "pre-commit"]
+
+# El código vive en py/ (no es un paquete instalable estándar por el nombre; se usa vía sys.path / PYTHONPATH).
+[tool.setuptools]
+py-modules = []
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+# No tocar notebooks ni el entorno; solo el código fuente.
+extend-exclude = ["venv", ".venv", "notebooks", "outputs", "data", "models"]
+
+[tool.ruff.lint]
+# Conjunto conservador: errores reales, no reformateo agresivo (para no alterar nada funcional).
+select = ["E", "F", "W", "I"]
+ignore = ["E501"]   # longitud de línea la gobierna line-length
+
+[tool.pytest.ini_options]
+# NOTA: ejecutar desde la carpeta tests/ (ver Makefile), porque el paquete del proyecto se
+# llama "py" y colisiona con la librería "py" de PyPI si pytest arranca desde la raíz.
+addopts = "-q"
+testpaths = ["tests"]

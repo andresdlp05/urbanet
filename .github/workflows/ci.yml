@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias (torch CPU + núcleo + dev)
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy pandas scikit-learn scikit-image scipy shapely Pillow
+          pip install -r requirements-dev.txt
+
+      - name: Lint (no bloqueante)
+        continue-on-error: true
+        run: ruff check scripts tests
+
+      - name: Tests
+        # cwd = tests/ para evitar la colisión del paquete local `py` con la librería `py` de PyPI
+        working-directory: tests
+        run: python -m pytest -q

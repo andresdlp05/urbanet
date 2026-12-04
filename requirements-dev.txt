@@ -1,0 +1,7 @@
+# Herramientas de desarrollo (no afectan el entrenamiento ni los resultados).
+# Instalar con:  pip install -r requirements-dev.txt
+pytest>=8
+ruff>=0.6
+nbstripout
+pre-commit
+gdown>=5          # descarga de assets desde Google Drive (scripts/fetch_assets.py)

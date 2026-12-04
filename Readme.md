@@ -15,6 +15,42 @@ Exploring the PlacePulse 2.0 dataset and analyzing the urban safety perception t
 
 Obtain the Place Pulse 2.0 dataset [here](https://drive.google.com/drive/folders/1V1EjMaz-qqSLzMS4f8N-XkUhAUIqLKa7?usp=sharing).
 
+### Clonar en otra PC (datos y pesos)
+
+Los archivos pesados (imágenes, `df_final*.csv`, pesos `.pth`) **no están en el repo**
+(ver `.gitignore`); se guardan en Google Drive y se descargan con un script idempotente:
+
+```bash
+git clone https://github.com/andresdlp05/urbanet.git
+cd urbanet
+pip install -r requirements.lock
+pip install gdown
+python scripts/fetch_assets.py --check   # ver qué falta
+python scripts/fetch_assets.py           # descargar lo que falte (no re-baja lo ya presente)
+```
+
+#### PyTorch (CUDA vs CPU)
+
+`requirements.lock` fija `torch==2.6.0+cu124` (compilación CUDA). Esos wheels **no están en
+PyPI**, vienen del índice de PyTorch. Según la máquina:
+
+```bash
+# Linux/Windows CON GPU NVIDIA (CUDA 12.4):
+pip install -r requirements.lock --extra-index-url https://download.pytorch.org/whl/cu124
+
+# SIN GPU (solo CPU): instala primero el torch CPU y luego el resto
+pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements.lock
+```
+
+> **Nota de portabilidad**: el código usa rutas con `/` y `pathlib`, y `.gitattributes`
+> normaliza los saltos de línea a LF, así que corre igual en Linux y Windows. Solo asegúrate
+> de recrear el `.env` con rutas del nuevo SO (ej. `/home/usuario/urbanet/data/`).
+
+El script comprueba si cada asset ya existe; para los `.pth` valida el **SHA-256 contra
+`models/registry.json`** y solo descarga lo que falte o esté corrupto. Los IDs de Drive se
+rellenan una vez en el diccionario `ASSETS` de `scripts/fetch_assets.py`.
+
 ### Data Preparation
 
 * Download images and `pp2_raw_data.zip`.  
@@ -31,7 +67,23 @@ Obtain the Place Pulse 2.0 dataset [here](https://drive.google.com/drive/folders
   Then, run explanations at `notebooks/Explanations/XAI.ipynb`.  
   Next, extract features at `notebooks/Models/Feature_Extraction.ipynb`.  
   Finally, perform classifier with `notebooks/Models/Linear_Models.ipynb`.  
-  
+
+# Reproducibility & MLOps
+
+Additive tooling (does **not** change training, data, notebooks or results). See [`docs/MLOPS.md`](docs/MLOPS.md).
+
+```bash
+pip install -r requirements.lock      # exact, pinned environment
+pip install -r requirements-dev.txt   # dev tools (pytest, ruff, pre-commit)
+cd tests && python -m pytest -q        # run tests (from tests/ , see docs/MLOPS.md)
+python scripts/build_model_registry.py # refresh models/registry.json (hash + metrics per checkpoint)
+```
+
+- **Pinned deps**: `requirements.lock` + `pyproject.toml`
+- **Model registry**: `models/registry.json` (provenance: SHA‑256, size, date, validation metrics)
+- **Tests**: `tests/` (metric functions, PlacePulse mapping) · **CI**: `.github/workflows/ci.yml`
+- **Container**: `Dockerfile` · **Hooks**: `.pre-commit-config.yaml` · **Shortcuts**: `Makefile`
+
 # Citation
 
 ```

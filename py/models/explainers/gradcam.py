@@ -32,7 +32,7 @@ class GradCAM:
         self._register_hooks()
     
     def _register_hooks(self):
-        """Register forward and backward hooks."""
+        """Register forward and backward hooks.""" 
         def forward_hook(module, input, output):
             self.activations = output.detach()
         
