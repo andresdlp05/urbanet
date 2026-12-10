@@ -1,0 +1,14 @@
+# Dependencias extra para el benchmark de arquitecturas (propuestas A-E).
+# Instalar DESPUES de torch + requirements.lock:
+#   pip install -r requirements-benchmark.txt
+#
+# transformers / torchvision / scikit-learn ya vienen en requirements.lock; aqui solo
+# se aseguran versiones minimas y las piezas que faltan para CLIP/Swin/DINOv2/VLM.
+
+transformers>=4.45        # CLIP (A) y VLM zero-shot (E): AutoModelForImageTextToText
+accelerate>=0.30          # carga eficiente del VLM (E)
+timm>=1.0                 # backbones alternativos (Swin/ViT) opcional
+scikit-learn>=1.3         # metricas (accuracy/precision/recall/f1/AUC)
+einops>=0.7               # requerido por algunos VLM (Qwen-VL)
+sentencepiece>=0.1.99     # tokenizadores de varios VLM
+# DINOv2 (B) y DINO SSL se cargan via torch.hub (no requieren paquete extra).

@@ -1,5 +1,7 @@
 import numpy as np
 from sklearn.metrics import f1_score, precision_score, recall_score, roc_auc_score, accuracy_score
+from sklearn.metrics import (confusion_matrix, average_precision_score,
+                             balanced_accuracy_score, precision_recall_curve)
 from sklearn.metrics import r2_score, mean_absolute_error, mean_squared_error, root_mean_squared_error
 
 import torch
@@ -11,6 +13,47 @@ from skimage.metrics import structural_similarity as compare_ssim
 
 from scipy.linalg import sqrtm
 from PIL import Image
+
+def binary_classification_metrics(y_true, score, thr=0.5):
+    """Metricas BINARIAS unicas para todo el proyecto (clase positiva = 1, 'seguro').
+
+    score : prob de la clase 1 (ideal) -> ROC-AUC, PR-AUC y mejor-umbral reales;
+            o etiqueta dura 0/1 -> esas tres quedan en None.
+    Devuelve un esquema consistente: accuracy, precision/recall/f1 (BINARIAS de la
+    clase positiva, NO 'weighted'), specificity, balanced_accuracy, matriz de
+    confusion (tp/fp/fn/tn), roc_auc, pr_auc y el mejor umbral por F1.
+    """
+    y_true = np.asarray(y_true).astype(int)
+    score = np.asarray(score, dtype=float)
+    es_prob = score.size > 0 and not np.array_equal(score, score.round())   # tiene decimales -> prob
+    y_pred = (score >= thr).astype(int) if es_prob else score.astype(int)
+
+    tn, fp, fn, tp = confusion_matrix(y_true, y_pred, labels=[0, 1]).ravel()
+    out = {
+        "accuracy":    float(accuracy_score(y_true, y_pred)),
+        "precision":   float(precision_score(y_true, y_pred, zero_division=0)),   # binaria, clase 1
+        "recall":      float(recall_score(y_true, y_pred, zero_division=0)),
+        "f1":          float(f1_score(y_true, y_pred, zero_division=0)),
+        "specificity": float(tn / (tn + fp)) if (tn + fp) else 0.0,
+        "balanced_accuracy": float(balanced_accuracy_score(y_true, y_pred)),
+        "tp": int(tp), "fp": int(fp), "fn": int(fn), "tn": int(tn),
+        "n": int(len(y_true)),
+    }
+    if es_prob and len(np.unique(y_true)) > 1:
+        out["roc_auc"] = float(roc_auc_score(y_true, score))
+        out["pr_auc"]  = float(average_precision_score(y_true, score))
+        prec, rec, ths = precision_recall_curve(y_true, score)
+        f1s = 2 * prec * rec / (prec + rec + 1e-12)
+        k = int(np.nanargmax(f1s))
+        out["best_thr"]  = float(ths[k]) if k < len(ths) else 1.0
+        out["f1_best"]   = float(f1s[k])
+        out["prec_best"] = float(prec[k])
+        out["rec_best"]  = float(rec[k])
+    else:
+        out["roc_auc"] = out["pr_auc"] = None
+        out["best_thr"] = out["f1_best"] = out["prec_best"] = out["rec_best"] = None
+    return out
+
 
 class EvaluationMetrics:
     def __init__(self, task, device='cpu'):
@@ -134,33 +177,17 @@ class EvaluationMetrics:
         
 
     # Classification Metrics
-    def classification_metrics(self, y_true, y_pred):
-        '''
-        ✅ Accuracy → Good for balanced datasets.
-        ✅ Precision → Important when false positives are costly.
-        ✅ Recall → Important when false negatives are costly.
-        ✅ F1 Score → Best for imbalanced datasets (weighted average of precision & recall).
-        '''
-        f1 = f1_score(y_true, y_pred, average='weighted')
-        precision = precision_score(y_true, y_pred, average='weighted')
-        recall = recall_score(y_true, y_pred, average='weighted')
-        acc = accuracy_score(y_true, y_pred)
-        
-        # For AUC, you need to handle multi-class separately
-        # For simplicity, we'll skip multi-class AUC here, but you can apply One-vs-Rest
-        try:
-            auc = roc_auc_score(y_true, y_pred, multi_class='ovr')
-        except ValueError:
-            auc = float('nan')
-        
-        print(f'Acc: {acc:.4f} AUC: {auc:.4f}')
-        print(f'F1: {f1:.4f} Precision: {precision:.4f} Recall: {recall:.4f}')
-        return {
-            'accuracy': acc,
-            'precision': precision,
-            'recall': recall,
-            'f1_score': f1,
-        }
+    def classification_metrics(self, y_true, y_score):
+        """Metricas BINARIAS coherentes en TODOS los modelos (clase positiva = 1, 'seguro').
+
+        `y_score`: probabilidad de la clase 1 cuando esta disponible -> da ROC-AUC,
+        PR-AUC y mejor-umbral REALES. Si solo llega la etiqueta dura 0/1, esas tres
+        quedan en None (no se puede un AUC real con predicciones duras).
+        """
+        m = binary_classification_metrics(y_true, y_score)
+        print(f"Acc {m['accuracy']:.4f}  F1 {m['f1']:.4f}  Prec {m['precision']:.4f}  "
+              f"Rec {m['recall']:.4f}  ROC-AUC {m['roc_auc']}  PR-AUC {m['pr_auc']}")
+        return m
 
     # Regression Metrics
     def regression_metrics(self, y_true, y_pred):

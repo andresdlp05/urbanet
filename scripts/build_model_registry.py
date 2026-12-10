@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MODELS_DIR = ROOT / "models"
 OUT = MODELS_DIR / "registry.json"
 DINO_METRICS = MODELS_DIR / "pp2" / "dino" / "Qscores" / "dino_train_metrics.json"
+EVAL_METRICS = MODELS_DIR / "pp2" / "eval_metrics.json"   # unificado (todas las familias), por ruta
 
 
 def sha256(path: Path, chunk: int = 1 << 20) -> str:
@@ -55,15 +56,19 @@ def main():
     metrics = {}
     if DINO_METRICS.exists():
         metrics = json.loads(DINO_METRICS.read_text(encoding="utf-8"))
+    # metricas unificadas por ruta (scripts/reevaluate_models.py) -> prioridad para TODAS las familias
+    eval_by_path = {}
+    if EVAL_METRICS.exists():
+        eval_by_path = json.loads(EVAL_METRICS.read_text(encoding="utf-8"))
 
     entradas = []
     for p in sorted(MODELS_DIR.rglob("*.pth")):
         rel = p.relative_to(ROOT).as_posix()
         st = p.stat()
         meta = infer_meta(rel)
-        # casa métricas DINO por backbone+caso si el nombre lo permite
-        met = None
-        if meta["familia"] == "dino":
+        # metricas: 1) unificadas por ruta (reevaluate_models.py); 2) fallback DINO por backbone+caso
+        met = eval_by_path.get(rel)
+        if met is None and meta["familia"] == "dino":
             clave = ("dinov2_vits14_reg" if "dinov2" in rel.lower() else
                      "dino_vits16" if "vits16" in rel.lower() else "")
             caso = "casoB" if meta["regimen"] == "finetune" else "casoA" if meta["regimen"] == "frozen" else ""
@@ -83,7 +88,8 @@ def main():
     registro = {
         "generado_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "nota": "Registro de SOLO LECTURA generado por scripts/build_model_registry.py. "
-                "Las métricas provienen de dino_train_metrics.json (validación PlacePulse) cuando aplican.",
+                "Métricas: eval_metrics.json (reevaluate_models.py, todas las familias) con prioridad; "
+                "fallback a dino_train_metrics.json para DINO.",
         "n_modelos": len(entradas),
         "modelos": entradas,
     }

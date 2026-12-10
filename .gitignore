@@ -68,3 +68,6 @@ Demo1.cs
 # Cachés de herramientas de dev
 .pytest_cache/
 .ruff_cache/
+
+# Copias de notebooks ejecutados por los CLI (scripts/train_cnn.py, train_gnn.py)
+runs/

@@ -169,19 +169,36 @@ class DinoClassifier:
     # ----------------------------------------------------------------- evaluar --
     @torch.no_grad()
     def evaluate(self, dl):
+        em = EvaluationMetrics(task=C.ML_TASK, device=C.DEVICE)
+        if self.is_class:                                    # pasa PROBABILIDAD -> AUC/PR-AUC reales
+            yt, prob1 = self.predict_proba(dl)
+            return em.calculate(yt, prob1)
+        # regresion: salida continua
         self.head.eval(); self.model.eval()
         use_amp = (C.DEVICE == "cuda")
         yt, yp = [], []
         for x, y in dl:
             with torch.autocast(device_type="cuda", dtype=torch.float16, enabled=use_amp):
                 out = self.head(B.cls_feature(self.model, self.version, x.to(C.DEVICE)))
-            if self.is_class:
-                yp += out.float().argmax(1).cpu().tolist()
-            else:
-                yp += out.float().squeeze(-1).cpu().tolist()
+            yp += out.float().squeeze(-1).cpu().tolist()
             yt += y.tolist()
-        return EvaluationMetrics(task=C.ML_TASK, device=C.DEVICE).calculate(
-            np.array(yt), np.array(yp))
+        return em.calculate(np.array(yt), np.array(yp))
+
+    # ----------------------------------------------------------- probabilidades --
+    @torch.no_grad()
+    def predict_proba(self, dl):
+        """Devuelve (y_true, prob_clase1) para metricas con probabilidad real
+        (ROC-AUC, PR-AUC) y para barrer el umbral. Solo clasificacion."""
+        self.head.eval(); self.model.eval()
+        use_amp = (C.DEVICE == "cuda")
+        yt, pp = [], []
+        for x, y in dl:
+            with torch.autocast(device_type="cuda", dtype=torch.float16, enabled=use_amp):
+                out = self.head(B.cls_feature(self.model, self.version, x.to(C.DEVICE)))
+            prob1 = torch.softmax(out.float(), 1)[:, 1]
+            pp += prob1.cpu().tolist()
+            yt += y.tolist()
+        return np.array(yt), np.array(pp)
 
     # ------------------------------------------------------------ guardar/leer --
     def save(self, caso):

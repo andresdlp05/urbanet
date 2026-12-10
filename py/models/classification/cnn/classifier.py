@@ -1,7 +1,15 @@
+import numpy as np
+import torch
+
 from py.models.basemodel import BaseModel
 
 from .vgg import VGG16
 from .resnet.resnet50 import ResNet50
+
+try:
+    from py.models.metrics.metrics import EvaluationMetrics, binary_classification_metrics
+except Exception:                                    # imports relativos / notebook
+    from ...metrics.metrics import EvaluationMetrics, binary_classification_metrics
 
 class ConvolutionClassifier(BaseModel):
     def __init__(self, model_name, device=None, num_classes=None):
@@ -53,5 +61,42 @@ class ConvolutionClassifier(BaseModel):
             
             else:
                 self.model = None
-                
+
             self.model_name = self.get_model_name()
+
+    # ------------------------------------------------------------ evaluacion ----
+    @staticmethod
+    def _desempaqueta(batch):
+        """Soporta loaders que entregan (x, y) o {'images': x, 'targets': y}."""
+        if isinstance(batch, dict):
+            return batch["images"], batch["targets"]
+        return batch[0], batch[1]
+
+    @torch.no_grad()
+    def predict_proba(self, data_loader):
+        """(y_true, prob_clase1) via softmax -> habilita ROC-AUC/PR-AUC reales.
+        Solo clasificacion binaria (2 salidas)."""
+        self.model.eval()
+        yt, pp = [], []
+        for batch in data_loader:
+            x, y = self._desempaqueta(batch)
+            out = self.model(x.to(self.device))
+            pp += torch.softmax(out, dim=1)[:, 1].detach().cpu().tolist()
+            yt += list(np.asarray(y))
+        return np.array(yt), np.array(pp)
+
+    @torch.no_grad()
+    def evaluate(self, data_loader, regression=False):
+        """Metricas UNIFICADAS del proyecto (misma funcion que DINO/GNN/benchmark).
+        En clasificacion pasa PROBABILIDAD -> AUC/PR-AUC reales (no la prediccion dura)."""
+        if regression or (self.num_classes or 0) <= 1:
+            self.model.eval()
+            yt, yp = [], []
+            for batch in data_loader:
+                x, y = self._desempaqueta(batch)
+                out = self.model(x.to(self.device))
+                yp += out.float().squeeze(-1).detach().cpu().tolist()
+                yt += list(np.asarray(y))
+            return EvaluationMetrics(task="regression").calculate(np.array(yt), np.array(yp))
+        yt, prob1 = self.predict_proba(data_loader)
+        return binary_classification_metrics(yt, prob1)

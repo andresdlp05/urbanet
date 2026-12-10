@@ -10,6 +10,7 @@ import torch
 from torch.utils.data import Dataset, DataLoader, random_split
 from torchvision import transforms
 from PIL import Image
+from pathlib import Path
 
 try:
     import config_dino as C
@@ -35,6 +36,22 @@ def open_rio_image(img_id):
     raise FileNotFoundError(f"No encontre la imagen {img_id} en {C.IMAGES_RJ}")
 
 
+def _cargar_confianza_safety():
+    """Mapa image_id -> (num_votes, trueskill_std) del estudio safety, leido de qscores.tsv."""
+    p = Path(C.QSCORES_TSV)
+    if not p.exists():
+        print(f"[confianza] AVISO: no existe {p}; filtro de confianza desactivado")
+        return {}
+    q = pd.read_csv(p, sep="\t")
+    std_col = next((c for c in q.columns if "std" in c.lower()), None)
+    if std_col is None or "num_votes" not in q.columns or "study_id" not in q.columns:
+        print("[confianza] AVISO: qscores.tsv sin columnas esperadas; filtro desactivado")
+        return {}
+    q = q[q["study_id"].astype(str) == str(C.SAFETY_STUDY_ID)]
+    return dict(zip(q["location_id"].astype(str),
+                    zip(q["num_votes"].astype(int), q[std_col].astype(float))))
+
+
 def _preparar_df(csv):
     """Replica la logica de PlacePulse.DataPreparation/TaskPreparation (divide_by='delta')."""
     import os
@@ -47,6 +64,29 @@ def _preparar_df(csv):
     if C.TRAIN_CITY and "city" in df:                       # "" = todas las ciudades (ALL)
         df = df[df["city"] == C.TRAIN_CITY].copy()
     df = df[df[col_y] > 0].copy()                           # quita safety==0 (igual que PlacePulse)
+
+    # filtro de CONFIANZA de la etiqueta (TrueSkill std / num_votes del estudio safety)
+    if C.MAX_STD is not None or C.MIN_VOTES is not None:
+        conf = _cargar_confianza_safety()
+        if conf:
+            if "image_id" in df.columns:
+                ids = df["image_id"].astype(str)
+            else:                                            # derivar id del image_path (Ciudad/<id>.JPG)
+                ids = df[col_img].astype(str).apply(lambda p: os.path.splitext(os.path.basename(p))[0])
+            def _ok(iid):
+                v = conf.get(str(iid))
+                if v is None:
+                    return False                             # sin datos de voto -> no confiable
+                nv, sd = v
+                if C.MIN_VOTES is not None and nv < C.MIN_VOTES:
+                    return False
+                if C.MAX_STD is not None and sd > C.MAX_STD:
+                    return False
+                return True
+            before = len(df)
+            df = df[ids.map(_ok).values].copy()
+            print(f"[confianza] max_std={C.MAX_STD} min_votes={C.MIN_VOTES}: "
+                  f"{before} -> {len(df)} imgs (excluidas {before - len(df)})")
 
     # filter_delta: top DELTA% + bottom DELTA% por puntaje (descarta el medio)
     if C.DELTA < 0.5:

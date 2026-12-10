@@ -103,12 +103,14 @@ def predecir_proba(modelo, datos, device, lote=512):
 
 
 def metricas(y, proba, umbral=0.5):
-    from sklearn.metrics import (accuracy_score, f1_score, precision_score, recall_score,
-                                 balanced_accuracy_score, roc_auc_score)
-    p = (proba > umbral).astype(int)
-    return dict(accuracy=accuracy_score(y, p),
-                f1=f1_score(y, p, average="weighted", zero_division=0),            # como el paper
-                precision=precision_score(y, p, average="weighted", zero_division=0),
-                recall=recall_score(y, p, average="weighted", zero_division=0),
-                bal_accuracy=balanced_accuracy_score(y, p),                         # agregadas por nosotros
-                auc=roc_auc_score(y, proba) if len(np.unique(y)) > 1 else np.nan)
+    """Metricas binarias coherentes con el resto de modelos (delega en la funcion unica)."""
+    try:
+        from models.metrics.metrics import binary_classification_metrics
+    except Exception:                                       # rutas relativas / notebook
+        try:
+            from ...metrics.metrics import binary_classification_metrics
+        except Exception:
+            import sys, os
+            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+            from models.metrics.metrics import binary_classification_metrics
+    return binary_classification_metrics(np.asarray(y), np.asarray(proba), thr=umbral)

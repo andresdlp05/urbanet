@@ -68,6 +68,16 @@ WEIGHTS_DIR  = _p("DINO_WEIGHTS_DIR", MODEL_PATH / "pp2" / "dino" / "Qscores")
 WEIGHTS_DIR.mkdir(parents=True, exist_ok=True)
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
+# -------- filtro de confianza de la etiqueta (votos / TrueSkill) --------------
+# Entrena solo con imagenes de etiqueta CONFIABLE del estudio safety:
+#   DINO_MAX_STD   = sigma maximo de TrueSkill (p.ej. 3.0 ~ num_votes>=10). None = sin filtro.
+#   DINO_MIN_VOTES = piso de nº de votos (opcional).                        None = sin piso.
+# Los datos de confianza salen de qscores.tsv (columnas num_votes y trueskill.stds).
+QSCORES_TSV     = _p("DINO_QSCORES_TSV", DATA_PATH / "pp2" / "raw_data" / "qscores.tsv")
+SAFETY_STUDY_ID = _env("DINO_SAFETY_STUDY_ID", "50a68a51fdc9f05596000002")
+_msd = _env("DINO_MAX_STD");   MAX_STD   = float(_msd) if _msd else None
+_mnv = _env("DINO_MIN_VOTES"); MIN_VOTES = int(_mnv) if _mnv else None
+
 # -------- tarea / hiperparametros (del .env, mismos nombres que tu config.py) --
 ML_TASK   = _env("ML_TASK", "classifications")   # "classifications" o "regression"
 DELTA     = float(_env("DELTA", "0.42"))         # fraccion top/bottom para filter_delta

@@ -51,6 +51,34 @@ El script comprueba si cada asset ya existe; para los `.pth` valida el **SHA-256
 `models/registry.json`** y solo descarga lo que falte o esté corrupto. Los IDs de Drive se
 rellenan una vez en el diccionario `ASSETS` de `scripts/fetch_assets.py`.
 
+### Correr en un servidor por SSH (headless)
+
+En una Ubuntu de servidor (sin entorno gráfico) hay dos ajustes:
+
+```bash
+# 1) OpenCV headless (evita 'ImportError: libGL.so.1')
+pip uninstall -y opencv-python && pip install -r requirements-server.txt
+#    (o del sistema)  sudo apt install -y libgl1 libglib2.0-0 graphviz
+
+# 2) matplotlib sin ventana
+export MPLBACKEND=Agg
+```
+
+Entrenamiento/inferencia por línea de comandos (todo apto para SSH; usa `tmux`/`nohup`
+para que sobreviva si se corta la conexión):
+
+```bash
+python scripts/train_dino.py A B     # DINO caso A (congelado) y B (fine-tuning, GPU)
+python scripts/explain_dino.py       # mapas DINO + métricas vs mirada
+python scripts/train_cnn.py          # VGG16-GAP (ejecuta el notebook headless)
+python scripts/train_gnn.py          # GNN CuiLou 2 clases (ídem)
+```
+
+`train_cnn.py`/`train_gnn.py` ejecutan el notebook tal cual (mismos resultados) y guardan
+una copia ejecutada en `runs/` (ignorado por git). Los `.pth`/CSV se escriben en las rutas
+del `.env`. La primera corrida necesita Internet (pesos de `torch.hub` y HuggingFace).
+Para GPU verifica `nvidia-smi` y `python -c "import torch; print(torch.cuda.is_available())"`.
+
 ### Data Preparation
 
 * Download images and `pp2_raw_data.zip`.  

@@ -1,0 +1,55 @@
+{
+  "version": "2026-12-10",
+  "nota": "Mapa de assets pesados (blobs) alojados en Google Drive. dest = ruta relativa dentro de DATA_ROOT (data_central). prepare_data.py descarga el ZIP, valida sha256 y lo extrae.",
+  "assets": [
+    {
+      "dest": "derived/graphs",
+      "zip": "graphs.zip",
+      "drive_id": "1qTEOUwfYynSjdHu0oLhDn583eXoXy4mF",
+      "sha256": "c454f08598f157da544ffaf813909d939aa4df7b399400bdce389a70e0efb2c1",
+      "bytes": 2341114086
+    },
+    {
+      "dest": "derived/outputs_Rio",
+      "zip": "outputs_Rio.zip",
+      "drive_id": "15EGDlFDdGNzXhzCEB5ICZu6qkdTbN5vd",
+      "sha256": "63974d06d4a72c3f8f352b84e572d4cc26fc26ad4de92d51454a7465c2373586",
+      "bytes": 1512472978
+    },
+    {
+      "dest": "models/pp2",
+      "zip": "models_pp2.zip",
+      "drive_id": "1PcetvSv6TpE1D9O39O0I_iCsXYTSGpkO",
+      "sha256": "c4837698d6596897366c59104f99b7b0ea4c05912818d8fe6c4cc7b577d7d895",
+      "bytes": 681474851
+    },
+    {
+      "dest": "db/raw",
+      "zip": "db_raw.zip",
+      "drive_id": "1-wuT-_-XCYRqUFpPznq_SnKD26G_ZvpW",
+      "sha256": "c38ff3263bf1662ca2ace9b0d5b9d15280046746b4aa029cd2df33c7d46ce584",
+      "bytes": 86759367
+    },
+    {
+      "dest": "derived/eurovis_salida",
+      "zip": "eurovis_salida.zip",
+      "drive_id": "15ub--OQDXTRLJPrgDtBjn348tQDuY3ep",
+      "sha256": "6c0ed6e7a122b30e1fa6777e95386ac65e7670f96ec334f4528184e2bc38d2aa",
+      "bytes": 68281418
+    },
+    {
+      "dest": "derived/eurovis_mascaras_150",
+      "zip": "eurovis_mascaras_150.zip",
+      "drive_id": "1Q3MdobwoCcoxXm5-pHuTu6tNcKmEIjSH",
+      "sha256": "8eefcd361dd3db411054643ad9caf08558aaab6d498e582bf1be8a4edaace9d7",
+      "bytes": 9267566
+    },
+    {
+      "dest": "db/qscores",
+      "zip": "db_qscores.zip",
+      "drive_id": "1kbOJVgDIzGmrx1RBJMz4YRdAbs6q0I1X",
+      "sha256": "f21d10d0927766a056698496f72633a2819b07660e38b7e9fc0ef08b5c8ee137",
+      "bytes": 6468798
+    }
+  ]
+}
