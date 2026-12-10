@@ -52,6 +52,25 @@ def _cargar_confianza_safety():
                     zip(q["num_votes"].astype(int), q[std_col].astype(float))))
 
 
+def _cargar_holdout_experimento():
+    """IDs de las 150 imagenes del experimento HoloLens (+2 duplicados) a excluir."""
+    import json
+    p = Path(C.EXP_HOLDOUT_JSON)
+    if not p.exists():
+        print(f"[test-holdout] AVISO: no existe {p}; NO se excluye el experimento")
+        return set()
+    d = json.loads(p.read_text())
+    return set(map(str, d.get("experiment_ids", []))) | set(map(str, d.get("duplicates", [])))
+
+
+def _ids_de(df, col_img):
+    """Serie de image_id: usa la columna 'image_id' o la deriva del basename del path."""
+    import os
+    if "image_id" in df.columns:
+        return df["image_id"].astype(str)
+    return df[col_img].astype(str).apply(lambda p: os.path.splitext(os.path.basename(p))[0])
+
+
 def _preparar_df(csv):
     """Replica la logica de PlacePulse.DataPreparation/TaskPreparation (divide_by='delta')."""
     import os
@@ -87,6 +106,16 @@ def _preparar_df(csv):
             df = df[ids.map(_ok).values].copy()
             print(f"[confianza] max_std={C.MAX_STD} min_votes={C.MIN_VOTES}: "
                   f"{before} -> {len(df)} imgs (excluidas {before - len(df)})")
+
+    # TEST INDEPENDIENTE: excluir las 150 del experimento HoloLens (+2 dups) de train/val
+    if C.EXCLUDE_EXPERIMENT:
+        excl = _cargar_holdout_experimento()
+        if excl:
+            ids = _ids_de(df, col_img)
+            before = len(df)
+            df = df[~ids.isin(excl)].copy()
+            print(f"[test-holdout] excluidas {before - len(df)} imgs del experimento "
+                  f"(150 HoloLens + duplicados): {before} -> {len(df)}")
 
     # filter_delta: top DELTA% + bottom DELTA% por puntaje (descarta el medio)
     if C.DELTA < 0.5:
@@ -133,3 +162,23 @@ def build_loaders(csv=None):
     tr_df, va_df = _preparar_df(csv or C.SCORES_CSV)
     return (DataLoader(_DF(tr_df, TF), batch_size=C.BATCH, shuffle=True, num_workers=C.WORKERS),
             DataLoader(_DF(va_df, TF), batch_size=C.BATCH, num_workers=C.WORKERS))
+
+
+def cargar_experimento_df(csv=None):
+    """Las 150 imagenes del experimento HoloLens como TEST independiente (con _path + target).
+    Son justamente las excluidas de train/val -> aqui se recuperan para la prediccion final."""
+    import os, json
+    p = Path(C.EXP_HOLDOUT_JSON)
+    exp_ids = set(map(str, json.loads(p.read_text()).get("experiment_ids", []))) if p.exists() else set()
+    df = pd.read_csv(csv or C.SCORES_CSV, sep=C.CSV_SEP)
+    col_img = C.IMG_COL if C.IMG_COL in df else df.columns[-1]
+    col_y   = C.SCORE_COL if C.SCORE_COL in df else "safety"
+    df = df[_ids_de(df, col_img).isin(exp_ids)].copy()
+    df["_path"] = df[col_img].astype(str).apply(lambda p: str(C.TRAIN_IMAGES / p))
+    df = df[df["_path"].apply(os.path.exists)].reset_index(drop=True)
+    if "class" in C.ML_TASK.lower():
+        df["target"] = (df[col_y] > C.BIN_THRESH).astype(np.int64)
+    else:
+        df["target"] = df[col_y].astype(np.float32)
+    print(f"[test-holdout] experimento: {len(df)} imgs disponibles para prediccion")
+    return df

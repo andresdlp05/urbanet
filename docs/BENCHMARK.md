@@ -112,3 +112,15 @@ cada métrica época a época y elegir hiperparámetros con evidencia:
 
 > `outputs/` y `models/` están en `.gitignore`: los historiales, gráficas, tablas y pesos
 > NO se versionan (solo el código). Genéralos en el HPC y bájalos con `scp`.
+
+## Test independiente: las 150 imágenes del experimento HoloLens
+
+Las **150 imágenes de Rio** del experimento de eye-tracking (+2 duplicados que Place Pulse tiene
+con otro ID) se **excluyen de train/val en TODOS los modelos** para no contaminar la prueba, y se
+guardan como **test independiente** para la predicción final (como hacía el notebook `sin150`).
+
+- Lista de IDs (versionada, reproducible en el HPC): `py/experiment_holdout_rio.json` (152 IDs).
+- Se aplica en el punto único `utils.dino_data._preparar_df` → lo heredan CNN/DINO/A–F y el
+  `sweep_confianza`; RankNet también las excluye de los pares.
+- Recuperarlas como test: `utils.dino_data.cargar_experimento_df()` → las 150 con `_path`+`target`.
+- Toggle: `DINO_EXCLUDE_EXPERIMENT=0` en `.env` lo desactiva (por defecto está activo).

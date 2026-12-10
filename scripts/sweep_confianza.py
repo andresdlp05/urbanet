@@ -45,6 +45,14 @@ def universo():
         df = df[df["city"] == C.TRAIN_CITY].copy()
     df = df[df[col_y] > 0].copy()
 
+    # TEST INDEPENDIENTE: fuera las 150 del experimento HoloLens (+dups)
+    if getattr(C, "EXCLUDE_EXPERIMENT", False):
+        excl = DD._cargar_holdout_experimento()
+        if excl:
+            before = len(df)
+            df = df[~DD._ids_de(df, col_img).isin(excl)].copy()
+            print(f"[test-holdout] sweep: excluidas {before - len(df)} imgs del experimento")
+
     # confianza del estudio safety (image_id == location_id)
     conf = DD._cargar_confianza_safety()
     if not conf:

@@ -78,6 +78,12 @@ SAFETY_STUDY_ID = _env("DINO_SAFETY_STUDY_ID", "50a68a51fdc9f05596000002")
 _msd = _env("DINO_MAX_STD");   MAX_STD   = float(_msd) if _msd else None
 _mnv = _env("DINO_MIN_VOTES"); MIN_VOTES = int(_mnv) if _mnv else None
 
+# -------- test independiente: 150 imagenes del experimento HoloLens (+2 dups) --
+# Se EXCLUYEN de train/val en TODOS los modelos para no contaminar la prueba;
+# luego sirven como test final (ver utils.dino_data.cargar_experimento_df).
+EXP_HOLDOUT_JSON   = _p("DINO_EXP_HOLDOUT_JSON", _ROOT / "py" / "experiment_holdout_rio.json")
+EXCLUDE_EXPERIMENT = _env("DINO_EXCLUDE_EXPERIMENT", "1") not in ("0", "false", "False", "no")
+
 # -------- tarea / hiperparametros (del .env, mismos nombres que tu config.py) --
 ML_TASK   = _env("ML_TASK", "classifications")   # "classifications" o "regression"
 DELTA     = float(_env("DELTA", "0.42"))         # fraccion top/bottom para filter_delta

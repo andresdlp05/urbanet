@@ -58,6 +58,15 @@ def _mapa_id_ruta(csv):
         if os.path.exists(r):
             m[str(i)] = r
             sc[str(i)] = float(s)
+    # TEST INDEPENDIENTE: no usar las 150 del experimento HoloLens (+dups) en los pares
+    if getattr(C, "EXCLUDE_EXPERIMENT", False):
+        from utils.dino_data import _cargar_holdout_experimento
+        excl = _cargar_holdout_experimento()
+        if excl:
+            antes = len(m)
+            m = {k: v for k, v in m.items() if k not in excl}
+            sc = {k: v for k, v in sc.items() if k not in excl}
+            print(f"[test-holdout] ranking: excluidas {antes - len(m)} imgs del experimento")
     return m, sc
 
 
