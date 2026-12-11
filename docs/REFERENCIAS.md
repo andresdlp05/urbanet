@@ -18,11 +18,13 @@ Place Pulse). Así se justifica: *"usamos X (M) como se hace en Y (D)"*.
   Urban Perception at a Global Scale.* ECCV. arXiv:1608.01769. — **Place Pulse 2.0**, SS-CNN y
   RSS-CNN (ranking). Cita obligatoria.
 
-## 1. CNN (VGG16-GAP / ResNet)
+## 1. CNN (VGG16-GAP / ResNet / ConvNeXt)
 - **(M)** Simonyan & Zisserman (2015). *Very Deep Convolutional Networks (VGG).* ICLR. arXiv:1409.1556.
 - **(M)** He, Zhang, Ren, Sun (2016). *Deep Residual Learning (ResNet).* CVPR. arXiv:1512.03385.
 - **(M)** Zhou, Khosla, Lapedriza, Oliva, Torralba (2016). *Learning Deep Features for
   Discriminative Localization (CAM/GAP).* CVPR. arXiv:1512.04150. — justifica la cabeza **GAP**.
+- **(M)** Liu, Mao, Wu, Feichtenhofer, Darrell, Xie (2022). *A ConvNet for the 2020s (ConvNeXt).*
+  CVPR. arXiv:2201.03545. — **CNN moderna** que rivaliza con ViT; contraste directo con VGG16.
 - **(D)** Dubey et al. (2016), arXiv:1608.01769 — CNN sobre Place Pulse 2.0.
 
 ## 2. ViT — Vision Transformer (base de DINO/CLIP/Swin)

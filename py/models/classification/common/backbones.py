@@ -83,6 +83,20 @@ def _swin(variant="swin_v2_b"):
     return BackboneSpec(variant, net, dim, tf, "finetune")
 
 
+# ----------------------------------------------------- ConvNeXt (familia CNN) ---
+def _convnext(variant="convnext_tiny"):
+    """ConvNeXt (Liu et al. 2022, 'A ConvNet for the 2020s'): CNN moderna.
+    El clasificador es Sequential(LayerNorm2d, Flatten, Linear); dejamos todo menos
+    la Linear final -> extractor que devuelve un vector [B, dim]."""
+    from torchvision import models
+    weights = models.get_model_weights(variant).DEFAULT
+    net = models.get_model(variant, weights=weights)
+    dim = net.classifier[-1].in_features       # in_features de la Linear final
+    net.classifier[-1] = nn.Identity()         # quita la cabeza de clases (queda norm+flatten)
+    tf = weights.transforms()                  # preprocesado oficial del peso
+    return BackboneSpec(variant, net, dim, tf, "finetune")
+
+
 # ------------------------------------------------------- SSL ResNet50 (D) ------
 def _ssl_resnet50(ckpt: Optional[str]):
     from torchvision import models
@@ -147,6 +161,10 @@ def get_backbone(name: str, ckpt: Optional[str] = None) -> BackboneSpec:
         return _swin()
     if name in ("ssl", "d"):
         return _ssl_resnet50(ckpt)
+    if name in ("convnext", "g", "convnext_tiny"):
+        return _convnext("convnext_tiny")
+    if name in ("convnext_base",):
+        return _convnext("convnext_base")
     # --- arquitecturas "clasicas" homologadas al mismo marco ---
     if name in ("cnn", "vgg16", "vgg16_gap"):
         return _cnn_vgg16gap()

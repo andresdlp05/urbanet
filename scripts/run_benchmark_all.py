@@ -35,6 +35,7 @@ TODOS = {
     "dinov2": "dinov2",       # Propuesta B (ViT-B/14 reg)
     "swin":   "swin",         # Propuesta C
     "ssl":    "ssl",          # Propuesta D
+    "convnext": "convnext",   # Propuesta G (CNN moderna, contraste con VGG16)
 }
 
 
