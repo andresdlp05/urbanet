@@ -128,7 +128,9 @@ class _Vgg16GapFeat(nn.Module):
 
 
 def _cnn_vgg16gap():
-    return BackboneSpec("vgg16_gap", _Vgg16GapFeat(), 512, _tf(224, _IMAGENET), "linear")
+    # finetune por defecto: se ajusta el backbone VGG16 + cabeza con todas las
+    # imagenes de Place Pulse (menos las 150 del experimento), como en la tesis.
+    return BackboneSpec("vgg16_gap", _Vgg16GapFeat(), 512, _tf(224, _IMAGENET), "finetune")
 
 
 # ------------------------------------------------- DINO v1 / v2 (clasico) -------

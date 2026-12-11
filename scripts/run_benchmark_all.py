@@ -83,7 +83,9 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Benchmark homologado + tabla comparativa")
     ap.add_argument("--models", nargs="*", default=list(TODOS),
                     help=f"subconjunto de {list(TODOS)}")
-    ap.add_argument("--mode", choices=["linear", "finetune"], default="linear")
+    ap.add_argument("--mode", choices=["linear", "finetune"], default=None,
+                    help="fuerza el modo a TODOS; si se omite, cada modelo usa su default "
+                         "(VGG16/ConvNeXt/DINOv2/Swin=finetune; CLIP/SSL/DINO=linear)")
     ap.add_argument("--epochs", type=int, default=None)
     ap.add_argument("--lr", type=float, default=None)
     ap.add_argument("--csv", default=None, help="CSV de scores (default: config)")

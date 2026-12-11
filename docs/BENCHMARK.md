@@ -113,6 +113,36 @@ cada métrica época a época y elegir hiperparámetros con evidencia:
 > `outputs/` y `models/` están en `.gitignore`: los historiales, gráficas, tablas y pesos
 > NO se versionan (solo el código). Genéralos en el HPC y bájalos con `scp`.
 
+## Modo de entrenamiento por modelo (congelados + techo)
+
+Cada backbone tiene un **modo por defecto** acorde a la literatura:
+
+| `finetune` (backbone + cabeza) | `linear` / congelado (solo cabeza) | sin entrenar |
+|---|---|---|
+| VGG16, ConvNeXt, DINOv2, Swin | CLIP, SSL, DINO v1 (+ RankNet: solo cabeza) | CLIP+kNN, VLM zero-shot |
+
+**Por qué congelados** CLIP/SSL/DINO: el *linear probe* es el protocolo estándar para evaluar la
+**calidad de la representación** auto-supervisada (SimCLR/MoCo, CLIP, DINO). En DINO además el
+**finetune degrada la atención emergente** que usamos para comparar con el eye-tracking (Caron 2021).
+El paper de dominio CLIP+kNN (2407.19719) también usa CLIP **congelado**.
+
+**Protocolo de comparación = dos tablas:**
+1. **Principal (representación):** cada modelo en su default (congelados donde toca).
+   ```bash
+   python scripts/run_benchmark_all.py            # respeta el default de cada modelo
+   ```
+2. **Techo (rendimiento máximo):** CLIP/SSL/DINO forzados a finetune, como cota superior.
+   ```bash
+   python scripts/run_benchmark_all.py --models clip ssl dino --mode finetune
+   ```
+
+Ambas corridas **coexisten** sin pisarse: el checkpoint lleva el modo en el nombre
+(`clip_vitb16_linear_ALL_V3.pth` vs `clip_vitb16_finetune_ALL_V3.pth`), y la tabla
+`outputs/benchmark/comparacion.csv` las distingue por la columna `metodo` (linear/finetune).
+
+> La predicción + saliencia sobre las 150 (`predict_experiment.py`) recorre **todos** los
+> checkpoints, así que incluirá tanto los congelados como los de techo automáticamente.
+
 ## Test independiente: las 150 imágenes del experimento HoloLens
 
 Las **150 imágenes de Rio** del experimento de eye-tracking (+2 duplicados que Place Pulse tiene
