@@ -47,7 +47,12 @@ class _ClipFeat(nn.Module):
         self.clip = CLIPModel.from_pretrained(model_id)
 
     def forward(self, x):
-        return self.clip.get_image_features(pixel_values=x)
+        # Proyeccion manual: estable entre versiones de transformers.
+        # (get_image_features puede devolver un objeto BaseModelOutputWithPooling
+        #  en versiones nuevas en vez del tensor 512-dim -> rompe el Linear head)
+        v = self.clip.vision_model(pixel_values=x)
+        pooled = v.pooler_output if getattr(v, "pooler_output", None) is not None else v[1]
+        return self.clip.visual_projection(pooled)
 
 
 def _clip():
